@@ -292,6 +292,13 @@
       font-size: 1.25rem;
       font-weight: 700;
       line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .card-inspired {
+      font-size: 0.82rem;
+      font-style: italic;
+      color: var(--text-muted);
       margin-bottom: 8px;
     }
 
@@ -366,6 +373,13 @@
       font-family: 'Playfair Display', Georgia, serif;
       font-size: 1.65rem;
       line-height: 1.2;
+    }
+
+    .detail-inspired {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
     .modal-body { padding: 20px 24px 26px; }
@@ -584,7 +598,7 @@
   <main class="container">
     <section class="controls">
       <div class="search-row">
-        <input id="searchInput" class="search-input" type="search" placeholder="Search recipes, ingredients, or tags..." />
+        <input id="searchInput" class="search-input" type="search" placeholder="Search recipes, ingredients, tags, or inspired by..." />
       </div>
       <div id="categoryChips" class="chips"></div>
     </section>
@@ -599,6 +613,7 @@
         <div>
           <div id="detailCat" class="card-cat"></div>
           <h2 id="detailTitle"></h2>
+          <div id="detailInspired" class="detail-inspired" style="display:none;"></div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button id="editRecipeBtn">Edit</button>
@@ -644,6 +659,10 @@
             <div class="form-group full">
               <label for="fTitle">Recipe Title *</label>
               <input id="fTitle" required placeholder="e.g., Eggless Chocolate Chip Cookies" />
+            </div>
+            <div class="form-group full">
+              <label for="fInspired">Inspired By (optional)</label>
+              <input id="fInspired" placeholder="e.g., Mom, TikTok, NYT Cooking, or a restaurant" />
             </div>
             <div class="form-group">
               <label for="fCategory">Category</label>
@@ -716,6 +735,7 @@
         cookTime: '40 min',
         servings: 4,
         tags: 'vegetarian, cozy, soup',
+        inspiredBy: '',
         favorite: true,
         imageUrl: '',
         notes: 'Pairs best with sourdough grilled cheese.',
@@ -743,6 +763,7 @@
         cookTime: '12 min',
         servings: 12,
         tags: 'eggless, vegetarian, dessert',
+        inspiredBy: '',
         favorite: true,
         imageUrl: '',
         notes: 'Chill dough for 30 minutes for thicker, chewier cookies.',
@@ -771,6 +792,7 @@
         cookTime: '10 min',
         servings: 2,
         tags: 'beverage, spiced, cozy',
+        inspiredBy: '',
         favorite: false,
         imageUrl: '',
         notes: 'Use whole milk or oat milk for the creamiest texture.',
@@ -835,6 +857,7 @@
           recipes = data.map(r => ({
             ...r,
             id: String(r.id || Date.now()),
+            inspiredBy: r.inspiredBy ? String(r.inspiredBy).trim() : '',
             favorite: r.favorite === true || r.favorite === 'TRUE',
             ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
             steps: Array.isArray(r.steps) ? r.steps : []
@@ -857,7 +880,6 @@
     async function postToSheets(payload) {
       setSyncStatus('syncing', 'Saving...');
       try {
-        // Using text/plain avoids CORS preflight issues with Google Apps Script
         const res = await fetch(SHEETS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -914,7 +936,7 @@
         if (!matchCat) return false;
         if (!q) return true;
         const haystack = [
-          r.title, r.category, r.tags, r.notes,
+          r.title, r.category, r.tags, r.notes, r.inspiredBy,
           ...(r.ingredients || [])
         ].join(' ').toLowerCase();
         return haystack.includes(q);
@@ -954,6 +976,7 @@
           <div class="card-body">
             <div class="card-cat">${escapeHtml(r.category || 'Uncategorized')}</div>
             <h3 class="card-title">${escapeHtml(r.title)}</h3>
+            ${r.inspiredBy ? `<div class="card-inspired">Inspired by ${escapeHtml(r.inspiredBy)}</div>` : ''}
             <div class="card-meta">
               ${r.prepTime ? `<span>Prep: ${escapeHtml(r.prepTime)}</span>` : ''}
               ${r.cookTime ? `<span>Cook: ${escapeHtml(r.cookTime)}</span>` : ''}
@@ -989,6 +1012,15 @@
 
       $('detailCat').textContent = r.category || '';
       $('detailTitle').textContent = r.title;
+
+      const inspiredEl = $('detailInspired');
+      if (r.inspiredBy) {
+        inspiredEl.textContent = `Inspired by ${r.inspiredBy}`;
+        inspiredEl.style.display = 'block';
+      } else {
+        inspiredEl.style.display = 'none';
+      }
+
       const meta = [];
       if (r.prepTime) meta.push(`<span class="pill">Prep: ${escapeHtml(r.prepTime)}</span>`);
       if (r.cookTime) meta.push(`<span class="pill">Cook: ${escapeHtml(r.cookTime)}</span>`);
@@ -1039,6 +1071,7 @@
       editingRecipeId = recipe ? recipe.id : null;
       $('formTitle').textContent = recipe ? 'Edit Recipe' : 'Add Recipe';
       $('fTitle').value = recipe ? recipe.title : '';
+      $('fInspired').value = recipe ? (recipe.inspiredBy || '') : '';
       $('fCategory').value = recipe ? (recipe.category || 'Dinner') : 'Dinner';
       $('fServings').value = recipe ? (recipe.servings || 4) : 4;
       $('fPrep').value = recipe ? (recipe.prepTime || '') : '';
@@ -1093,6 +1126,7 @@
       const recipe = {
         id: existing ? existing.id : Date.now().toString(),
         title: $('fTitle').value.trim(),
+        inspiredBy: $('fInspired').value.trim(),
         category: $('fCategory').value,
         servings: Number($('fServings').value) || 4,
         prepTime: $('fPrep').value.trim(),
