@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Virtual Cookbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf6f0;
+      --surface: #fffdf9;
+      --surface-alt: #f3ece2;
+      --border: #e5d8c8;
+      --text: #2c241e;
+      --text-muted: #6e5f53;
+      --accent: #c25e3e;
+      --accent-hover: #a94c2e;
+      --accent-soft: #f8e9e2;
+      --sage: #587058;
+      --sage-soft: #e8efe8;
+      --shadow-sm: 0 2px 8px rgba(44, 36, 30, 0.05);
+      --shadow-md: 0 10px 28px rgba(44, 36, 30, 0.09);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .sync-badge.syncing {
+      background: #f6ecd7;
+      color: #8c6218;
+    }
+
+    .sync-badge.offline {
+      background: #f7e4e2;
+      color: #9e382c;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+      border-color: #d4c3ae;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: #a13328;
+      border-color: #e8c7c4;
+      background: #fff8f7;
+    }
+
+    .btn-danger:hover {
+      background: #fcebe9;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 24px 60px;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-thumb {
+      height: 160px;
+      background: linear-gradient(135deg, #eadfd2, #f5eee6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 1.35rem;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 27, 22, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      padding: 20px 24px 14px;
+      border-bottom: 1px solid var(--surface-alt);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 5;
+    }
+
+    .modal-header h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.65rem;
+      line-height: 1.2;
+    }
+
+    .modal-body { padding: 20px 24px 26px; }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: var(--surface-alt);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .scale-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .scale-btn {
+      padding: 5px 12px;
+      font-size: 0.82rem;
+    }
+
+    .scale-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.22rem;
+      margin: 20px 0 10px;
+      color: var(--text);
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background 0.12s;
+    }
+
+    .checklist li label:hover { background: var(--surface-alt); }
+
+    .checklist li.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .steps-list {
+      list-style: none;
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .steps-list li {
+      counter-increment: step;
+      display: flex;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .steps-list li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .steps-list li.done { opacity: 0.5; text-decoration: line-through; }
+
+    .notes-box {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 15px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .form-group textarea { min-height: 110px; resize: vertical; }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--text);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 14px 16px; }
+      .container { padding: 18px 16px 48px; }
+    }
+
+    @media print {
+      header, .controls, .modal-backdrop .btn, .scale-bar, .toast { display: none !important; }
+      .modal-backdrop { position: static; background: none; padding: 0; display: block !important; }
+      .modal { max-height: none; border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>My Virtual Cookbook</h1>
+        <div class="brand-sub">
+          <span id="recipeCount">0 recipes</span>
+          <span id="syncBadge" class="sync-badge"><span class="dot"></span><span id="syncText">Connecting...</span></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="refreshBtn" title="Refresh from Google Sheets">↻ Sync</button>
+        <button id="exportBtn" title="Download JSON backup">Export</button>
+        <button id="importBtn" title="Import JSON backup">Import</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+        <button id="addBtn" class="btn-primary">+ Add Recipe</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search recipes, ingredients, or tags..." />
+      </div>
+      <div id="categoryChips" class="chips"></div>
+    </section>
+
+    <section id="recipeGrid" class="grid"></section>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="detailCat" class="card-cat"></div>
+          <h2 id="detailTitle"></h2>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="editRecipeBtn">Edit</button>
+          <button id="printRecipeBtn">Print</button>
+          <button id="deleteRecipeBtn" class="btn-danger">Delete</button>
+          <button id="closeDetailBtn">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="detailMeta" class="detail-meta"></div>
+        <div id="detailImgWrap" style="margin-bottom:16px; display:none;">
+          <img id="detailImg" alt="" style="width:100%; max-height:280px; object-fit:cover; border-radius:12px;" />
+        </div>
+        <div class="scale-bar">
+          <span style="font-size:0.84rem; font-weight:600; color:var(--text-muted);">Scale servings:</span>
+          <button class="scale-btn" data-scale="0.5">0.5×</button>
+          <button class="scale-btn active" data-scale="1">1×</button>
+          <button class="scale-btn" data-scale="2">2×</button>
+          <button class="scale-btn" data-scale="3">3×</button>
+        </div>
+        <h3 class="section-title">Ingredients</h3>
+        <ul id="detailIngredients" class="checklist"></ul>
+        <h3 class="section-title">Instructions</h3>
+        <ol id="detailSteps" class="steps-list"></ol>
+        <div id="detailNotesWrap" style="display:none;">
+          <h3 class="section-title">Tweaks & Notes</h3>
+          <div id="detailNotes" class="notes-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Recipe Modal -->
+  <div id="formModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formTitle">Add Recipe</h2>
+        <button id="closeFormBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="recipeForm">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="fTitle">Recipe Title *</label>
+              <input id="fTitle" required placeholder="e.g., Eggless Chocolate Chip Cookies" />
+            </div>
+            <div class="form-group">
+              <label for="fCategory">Category</label>
+              <select id="fCategory">
+                <option>Breakfast</option>
+                <option>Lunch</option>
+                <option selected>Dinner</option>
+                <option>Appetizers</option>
+                <option>Baking</option>
+                <option>Desserts</option>
+                <option>Drinks</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fServings">Servings</label>
+              <input id="fServings" type="number" min="1" step="1" value="4" />
+            </div>
+            <div class="form-group">
+              <label for="fPrep">Prep Time</label>
+              <input id="fPrep" placeholder="e.g., 15 min" />
+            </div>
+            <div class="form-group">
+              <label for="fCook">Cook Time</label>
+              <input id="fCook" placeholder="e.g., 25 min" />
+            </div>
+            <div class="form-group">
+              <label for="fTags">Tags (comma-separated)</label>
+              <input id="fTags" placeholder="vegetarian, quick, cozy" />
+            </div>
+            <div class="form-group">
+              <label for="fImage">Image URL (optional)</label>
+              <input id="fImage" type="url" placeholder="https://..." />
+            </div>
+            <div class="form-group full">
+              <label for="fIngredients">Ingredients (one per line) *</label>
+              <textarea id="fIngredients" required placeholder="2 cups all-purpose flour&#10;1/2 tsp baking soda&#10;1 cup chocolate chips"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="fSteps">Instructions (one step per line) *</label>
+              <textarea id="fSteps" required placeholder="Preheat oven to 350°F.&#10;Whisk dry ingredients together.&#10;Bake for 10–12 minutes."></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="fNotes">Notes / Tweaks</label>
+              <textarea id="fNotes" style="min-height:70px" placeholder="Doubled the garlic last time, or great with toasted cumin."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="cancelFormBtn">Cancel</button>
+            <button type="submit" id="saveBtn" class="btn-primary">Save Recipe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxtWchKIjZKBlp6Ge1NIDq-kY5aCInBYNRnTINyVjx3CbvTbKva8bIejozMrc5AS6yHNA/exec';
+    const STORAGE_KEY = 'my_virtual_cookbook_cache_v1';
+
+    const CATEGORIES = ['All', 'Favorites', 'Breakfast', 'Lunch', 'Dinner', 'Appetizers', 'Baking', 'Desserts', 'Drinks'];
+
+    const STARTER_RECIPES = [
+      {
+        id: 'starter-1',
+        title: 'Roasted Garlic Tomato Soup',
+        category: 'Dinner',
+        prepTime: '15 min',
+        cookTime: '40 min',
+        servings: 4,
+        tags: 'vegetarian, cozy, soup',
+        favorite: true,
+        imageUrl: '',
+        notes: 'Pairs best with sourdough grilled cheese.',
+        ingredients: [
+          '2 lbs ripe tomatoes, halved',
+          '1 whole head garlic, top sliced off',
+          '2 tbsp olive oil',
+          '1 medium yellow onion, chopped',
+          '2 cups vegetable broth',
+          '1/4 cup fresh basil leaves',
+          '1/2 tsp salt'
+        ],
+        steps: [
+          'Preheat oven to 400°F (200°C). Toss tomatoes and garlic with olive oil and salt.',
+          'Roast for 35–40 minutes until caramelized and soft.',
+          'Squeeze roasted garlic cloves into a pot with the tomatoes, onion, and broth.',
+          'Simmer 10 minutes, add basil, and blend until silky smooth.'
+        ]
+      },
+      {
+        id: 'starter-2',
+        title: 'Eggless Chocolate Chip Cookies',
+        category: 'Baking',
+        prepTime: '15 min',
+        cookTime: '12 min',
+        servings: 12,
+        tags: 'eggless, vegetarian, dessert',
+        favorite: true,
+        imageUrl: '',
+        notes: 'Chill dough for 30 minutes for thicker, chewier cookies.',
+        ingredients: [
+          '1.5 cups all-purpose flour',
+          '0.5 tsp baking soda',
+          '0.5 cup unsalted butter, softened',
+          '0.5 cup brown sugar',
+          '0.25 cup white sugar',
+          '0.25 cup plain yogurt',
+          '1 tsp vanilla extract',
+          '1 cup semi-sweet chocolate chips'
+        ],
+        steps: [
+          'Cream softened butter, brown sugar, and white sugar until fluffy.',
+          'Mix in plain yogurt and vanilla extract.',
+          'Fold in flour and baking soda until just combined, then stir in chocolate chips.',
+          'Scoop onto a lined baking sheet and bake at 350°F for 10–12 minutes.'
+        ]
+      },
+      {
+        id: 'starter-3',
+        title: 'Cardamom Ginger Masala Chai',
+        category: 'Drinks',
+        prepTime: '5 min',
+        cookTime: '10 min',
+        servings: 2,
+        tags: 'beverage, spiced, cozy',
+        favorite: false,
+        imageUrl: '',
+        notes: 'Use whole milk or oat milk for the creamiest texture.',
+        ingredients: [
+          '1.5 cups water',
+          '1 cup milk',
+          '2 tsp loose-leaf black tea',
+          '3 green cardamom pods, crushed',
+          '1 inch fresh ginger, grated',
+          '2 tsp sugar'
+        ],
+        steps: [
+          'Bring water, crushed cardamom, and grated ginger to a boil in a saucepan.',
+          'Add black tea leaves and simmer for 2 minutes.',
+          'Pour in milk and sugar, then bring back to a gentle boil twice.',
+          'Strain into mugs and serve hot.'
+        ]
+      }
+    ];
+
+    let recipes = [];
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let currentRecipeId = null;
+    let editingRecipeId = null;
+    let currentScale = 1;
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function setSyncStatus(state, text) {
+      const badge = $('syncBadge');
+      badge.className = 'sync-badge' + (state === 'syncing' ? ' syncing' : state === 'offline' ? ' offline' : '');
+      $('syncText').textContent = text;
+    }
+
+    function saveCache() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes)); } catch (_) {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    async function fetchFromSheets() {
+      setSyncStatus('syncing', 'Syncing...');
+      try {
+        const res = await fetch(SHEETS_URL, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          recipes = data.map(r => ({
+            ...r,
+            id: String(r.id || Date.now()),
+            favorite: r.favorite === true || r.favorite === 'TRUE',
+            ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+            steps: Array.isArray(r.steps) ? r.steps : []
+          }));
+          saveCache();
+          setSyncStatus('ok', 'Synced with Google Sheets');
+          render();
+          return;
+        }
+        throw new Error('Unexpected response format');
+      } catch (err) {
+        console.warn('Sheets fetch failed, using cached/starter recipes:', err);
+        const cached = loadCache();
+        recipes = cached && cached.length ? cached : STARTER_RECIPES.slice();
+        setSyncStatus('offline', 'Offline (using local copy)');
+        render();
+      }
+    }
+
+    async function postToSheets(payload) {
+      setSyncStatus('syncing', 'Saving...');
+      try {
+        // Using text/plain avoids CORS preflight issues with Google Apps Script
+        const res = await fetch(SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('ok', 'Synced with Google Sheets');
+        return true;
+      } catch (err) {
+        console.error('Sheets POST failed:', err);
+        setSyncStatus('offline', 'Sync failed (saved locally)');
+        showToast('Saved locally — check internet/script URL');
+        return false;
+      }
+    }
+
+    function catEmoji(cat) {
+      return ({
+        Breakfast: '🥞', Lunch: '🥗', Dinner: '🍲',
+        Appetizers: '🥟', Baking: '🍪', Desserts: '🍰', Drinks: '☕'
+      })[cat] || '📖';
+    }
+
+    function scaleIngredient(line, factor) {
+      if (factor === 1) return line;
+      return line.replace(/^(\d+(?:\.\d+)?|\d+\/\d+)(?=\s|$)/, (match) => {
+        let val = match.includes('/')
+          ? match.split('/')[0] / match.split('/')[1]
+          : parseFloat(match);
+        if (isNaN(val)) return match;
+        const scaled = val * factor;
+        return Number.isInteger(scaled) ? String(scaled) : String(Math.round(scaled * 100) / 100);
+      });
+    }
+
+    function renderChips() {
+      const wrap = $('categoryChips');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (activeCategory === cat ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => { activeCategory = cat; render(); };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function getFilteredRecipes() {
+      const q = searchQuery.trim().toLowerCase();
+      return recipes.filter(r => {
+        const matchCat =
+          activeCategory === 'All' ||
+          (activeCategory === 'Favorites' ? r.favorite : r.category === activeCategory);
+        if (!matchCat) return false;
+        if (!q) return true;
+        const haystack = [
+          r.title, r.category, r.tags, r.notes,
+          ...(r.ingredients || [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function render() {
+      renderChips();
+      $('recipeCount').textContent = `${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`;
+      const list = getFilteredRecipes();
+      const grid = $('recipeGrid');
+      grid.innerHTML = '';
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>No recipes found</h3>
+            <p>${recipes.length === 0 ? 'Your Google Sheet is empty right now — click "+ Add Recipe" to save your first dish!' : 'Try clearing your search or choosing a different category.'}</p>
+          </div>`;
+        return;
+      }
+
+      list.forEach(r => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.onclick = () => openDetail(r.id);
+
+        const thumbHtml = r.imageUrl
+          ? `<img src="${escapeHtml(r.imageUrl)}" alt="${escapeHtml(r.title)}" onerror="this.remove()" />`
+          : `<span>${catEmoji(r.category)}</span>`;
+
+        card.innerHTML = `
+          <div class="card-thumb">
+            ${thumbHtml}
+            <button class="fav-btn" title="Toggle favorite">${r.favorite ? '❤️' : '🤍'}</button>
+          </div>
+          <div class="card-body">
+            <div class="card-cat">${escapeHtml(r.category || 'Uncategorized')}</div>
+            <h3 class="card-title">${escapeHtml(r.title)}</h3>
+            <div class="card-meta">
+              ${r.prepTime ? `<span>Prep: ${escapeHtml(r.prepTime)}</span>` : ''}
+              ${r.cookTime ? `<span>Cook: ${escapeHtml(r.cookTime)}</span>` : ''}
+              ${r.servings ? `<span>Serves ${escapeHtml(String(r.servings))}</span>` : ''}
+            </div>
+          </div>`;
+
+        card.querySelector('.fav-btn').onclick = async (e) => {
+          e.stopPropagation();
+          r.favorite = !r.favorite;
+          saveCache();
+          render();
+          await postToSheets({ action: 'delete', id: r.id });
+          await postToSheets({ action: 'add', recipe: r });
+        };
+
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    function openDetail(id) {
+      const r = recipes.find(x => x.id === id);
+      if (!r) return;
+      currentRecipeId = id;
+      currentScale = 1;
+      document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === '1'));
+
+      $('detailCat').textContent = r.category || '';
+      $('detailTitle').textContent = r.title;
+      const meta = [];
+      if (r.prepTime) meta.push(`<span class="pill">Prep: ${escapeHtml(r.prepTime)}</span>`);
+      if (r.cookTime) meta.push(`<span class="pill">Cook: ${escapeHtml(r.cookTime)}</span>`);
+      if (r.servings) meta.push(`<span class="pill">Servings: ${Math.round(r.servings * currentScale * 10) / 10}</span>`);
+      if (r.tags) meta.push(`<span class="pill">${escapeHtml(r.tags)}</span>`);
+      $('detailMeta').innerHTML = meta.join('');
+
+      if (r.imageUrl) {
+        $('detailImg').src = r.imageUrl;
+        $('detailImgWrap').style.display = 'block';
+      } else {
+        $('detailImgWrap').style.display = 'none';
+      }
+
+      renderDetailIngredients(r);
+
+      const stepsEl = $('detailSteps');
+      stepsEl.innerHTML = '';
+      (r.steps || []).forEach(st => {
+        const li = document.createElement('li');
+        li.textContent = st;
+        li.onclick = () => li.classList.toggle('done');
+        stepsEl.appendChild(li);
+      });
+
+      if (r.notes) {
+        $('detailNotes').textContent = r.notes;
+        $('detailNotesWrap').style.display = 'block';
+      } else {
+        $('detailNotesWrap').style.display = 'none';
+      }
+
+      $('detailModal').classList.add('open');
+    }
+
+    function renderDetailIngredients(r) {
+      const ul = $('detailIngredients');
+      ul.innerHTML = '';
+      (r.ingredients || []).forEach(ing => {
+        const li = document.createElement('li');
+        li.innerHTML = `<label><input type="checkbox" /><span>${escapeHtml(scaleIngredient(ing, currentScale))}</span></label>`;
+        li.querySelector('input').onchange = e => li.classList.toggle('done', e.target.checked);
+        ul.appendChild(li);
+      });
+    }
+
+    function openForm(recipe = null) {
+      editingRecipeId = recipe ? recipe.id : null;
+      $('formTitle').textContent = recipe ? 'Edit Recipe' : 'Add Recipe';
+      $('fTitle').value = recipe ? recipe.title : '';
+      $('fCategory').value = recipe ? (recipe.category || 'Dinner') : 'Dinner';
+      $('fServings').value = recipe ? (recipe.servings || 4) : 4;
+      $('fPrep').value = recipe ? (recipe.prepTime || '') : '';
+      $('fCook').value = recipe ? (recipe.cookTime || '') : '';
+      $('fTags').value = recipe ? (recipe.tags || '') : '';
+      $('fImage').value = recipe ? (recipe.imageUrl || '') : '';
+      $('fIngredients').value = recipe ? (recipe.ingredients || []).join('\n') : '';
+      $('fSteps').value = recipe ? (recipe.steps || []).join('\n') : '';
+      $('fNotes').value = recipe ? (recipe.notes || '') : '';
+      $('formModal').classList.add('open');
+    }
+
+    // Event bindings
+    $('searchInput').oninput = e => { searchQuery = e.target.value; render(); };
+    $('refreshBtn').onclick = () => fetchFromSheets();
+    $('addBtn').onclick = () => openForm(null);
+    $('closeDetailBtn').onclick = () => $('detailModal').classList.remove('open');
+    $('closeFormBtn').onclick = () => $('formModal').classList.remove('open');
+    $('cancelFormBtn').onclick = () => $('formModal').classList.remove('open');
+    $('printRecipeBtn').onclick = () => window.print();
+
+    document.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentScale = parseFloat(btn.dataset.scale);
+        document.querySelectorAll('.scale-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const r = recipes.find(x => x.id === currentRecipeId);
+        if (r) renderDetailIngredients(r);
+      };
+    });
+
+    $('editRecipeBtn').onclick = () => {
+      const r = recipes.find(x => x.id === currentRecipeId);
+      if (!r) return;
+      $('detailModal').classList.remove('open');
+      openForm(r);
+    };
+
+    $('deleteRecipeBtn').onclick = async () => {
+      if (!currentRecipeId || !confirm('Delete this recipe from your cookbook and Google Sheet?')) return;
+      const id = currentRecipeId;
+      recipes = recipes.filter(r => r.id !== id);
+      saveCache();
+      $('detailModal').classList.remove('open');
+      render();
+      const ok = await postToSheets({ action: 'delete', id });
+      if (ok) showToast('Recipe deleted');
+    };
+
+    $('recipeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const existing = editingRecipeId ? recipes.find(x => x.id === editingRecipeId) : null;
+      const recipe = {
+        id: existing ? existing.id : Date.now().toString(),
+        title: $('fTitle').value.trim(),
+        category: $('fCategory').value,
+        servings: Number($('fServings').value) || 4,
+        prepTime: $('fPrep').value.trim(),
+        cookTime: $('fCook').value.trim(),
+        tags: $('fTags').value.trim(),
+        favorite: existing ? existing.favorite : false,
+        imageUrl: $('fImage').value.trim(),
+        notes: $('fNotes').value.trim(),
+        ingredients: $('fIngredients').value.split('\n').map(s => s.trim()).filter(Boolean),
+        steps: $('fSteps').value.split('\n').map(s => s.trim()).filter(Boolean)
+      };
+
+      if (existing) {
+        recipes = recipes.map(r => r.id === existing.id ? recipe : r);
+      } else {
+        recipes.unshift(recipe);
+      }
+      saveCache();
+      $('formModal').classList.remove('open');
+      render();
+
+      if (existing) {
+        await postToSheets({ action: 'delete', id: existing.id });
+      }
+      const ok = await postToSheets({ action: 'add', recipe });
+      if (ok) showToast(existing ? 'Recipe updated in Google Sheets!' : 'Recipe saved to Google Sheets!');
+    };
+
+    $('exportBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-virtual-cookbook-backup.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+
+    $('importBtn').onclick = () => $('importFile').click();
+    $('importFile').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid JSON');
+          recipes = imported;
+          saveCache();
+          render();
+          showToast(`Imported ${imported.length} recipes locally`);
+        } catch (err) {
+          alert('Could not import JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Initial load
+    fetchFromSheets();
+  </script>
+</body>
+</html>
