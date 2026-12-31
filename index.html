@@ -568,10 +568,22 @@
       .container { padding: 18px 16px 48px; }
     }
 
-    @media print {
-      header, .controls, .modal-backdrop .btn, .scale-bar, .toast { display: none !important; }
-      .modal-backdrop { position: static; background: none; padding: 0; display: block !important; }
-      .modal { max-height: none; border: none; box-shadow: none; }
+   @media print {
+      header, .controls, main, #formModal, .modal-backdrop .btn, .modal-header button, .scale-bar, .toast {
+        display: none !important;
+      }
+      #detailModal {
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #detailModal .modal {
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+      }
     }
   </style>
 </head>
